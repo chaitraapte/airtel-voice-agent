@@ -70,7 +70,7 @@ In the tool JSON, `${MESA_API_KEY}` is a placeholder. The deploy script fills it
 
 ## Known limits
 
-- **Not ready for customers.** 5 of 17 scenarios have a passing call, all on earlier versions of the prompt. See the [test log](tests/TEST_LOG.md).
+- **Not ready for customers.** 5 of 17 scenarios have a passing call, but only 2 of those 5 on the current prompt. See the [test log](tests/TEST_LOG.md).
 - Hindi calls have not passed yet: the phone number gains or loses a digit.
 - In our one test of the simulated transfer, the call did not end by itself. The fix has not been re-tested.
 - Transfer is simulated. A live version needs a phone line and Bolna's Transfer Call tool.
