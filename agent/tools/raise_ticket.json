@@ -1,0 +1,62 @@
+{
+  "name": "raise_ticket",
+  "description": "Call this only after you read the ticket summary back and the caller then said a clear yes. \"Maybe\" is not a yes. Use it when the problem is not solved after the checks and the self-fix step, or the caller asks for a technician or a ticket, or agrees to a billing ticket. Do NOT use it when the caller asks for a human or an agent: use transfer_call for that. Never call it twice for the same problem and never call it to repeat a ticket ID. If this fails, say: \"Sorry, I could not raise the ticket just now.\" and offer a human.",
+  "pre_call_message": {
+    "en": "I am raising a ticket for our team now.",
+    "hi": "मैं अभी आपका टिकट दर्ज कर रही हूँ।"
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "mobile": {
+        "type": "string",
+        "description": "The verified caller's 10-digit mobile number, digits only."
+      },
+      "issue": {
+        "type": "string",
+        "enum": [
+          "no_internet",
+          "slow_speed",
+          "no_signal",
+          "billing",
+          "other"
+        ],
+        "description": "Exactly one of: no_internet, slow_speed, no_signal, billing, other."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "description": "The recommended_priority from run_line_test if there is one, else P3."
+      },
+      "summary": {
+        "type": "string",
+        "description": "One or two sentences in English: what the caller said and what was tried."
+      }
+    },
+    "required": [
+      "mobile",
+      "issue",
+      "priority",
+      "summary"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "mobile": "%(mobile)s",
+      "issue": "%(issue)s",
+      "priority": "%(priority)s",
+      "summary": "%(summary)s"
+    },
+    "url": "${MESA_BASE_URL}/telecom/tickets",
+    "api_token": "Bearer ${MESA_API_KEY}",
+    "headers": {
+      "X-Mesa-Soft-Errors": "1"
+    }
+  }
+}

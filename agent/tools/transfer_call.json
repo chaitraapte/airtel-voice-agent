@@ -1,0 +1,30 @@
+{
+  "name": "transfer_call",
+  "description": "Transfer the call to a human agent. Use this when the caller asks for a human, a person, an agent or a manager, or accepts your offer of a human after verification failed twice, a tool failed twice, or you cannot help. First say a two-sentence summary: who is calling and the problem, then what was tried.",
+  "pre_call_message": {
+    "en": "I am connecting you to a colleague now. Please stay on the line.",
+    "hi": "मैं आपको अपने साथी से जोड़ रही हूँ। कृपया लाइन पर बने रहें।"
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "call_sid": {
+        "type": "string",
+        "description": "unique call id"
+      }
+    },
+    "required": [
+      "call_sid"
+    ]
+  },
+  "key": "transfer_call",
+  "value": {
+    "method": "POST",
+    "url": null,
+    "api_token": null,
+    "param": {
+      "call_transfer_number": "${TRANSFER_NUMBER}",
+      "call_sid": "%(call_sid)s"
+    }
+  }
+}

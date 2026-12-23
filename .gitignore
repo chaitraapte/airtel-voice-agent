@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+*.pdf
+/PROMPT.md
+.DS_Store
+private/
+__pycache__/
