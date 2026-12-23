@@ -10,7 +10,7 @@
     "properties": {
       "mobile": {
         "type": "string",
-        "description": "The 10-digit mobile number the caller confirmed. Turn each number word of your read-back into one digit, in order, keeping every zero, no spaces. Leave out +91."
+        "description": "The mobile number the caller confirmed, written one digit at a time with a hyphen between digits, such as 9-8-7-6-5-4-3-2-1-0. Write one digit for each number word in your read-back, in order: nine is 9, zero or ज़ीरो is 0. Always 10 digits and 9 hyphens. Never join digits together. Leave out +91."
       },
       "account_last4": {
         "type": "string",
