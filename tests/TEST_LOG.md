@@ -4,7 +4,7 @@ All calls: 23 December 2026, times in IST. Each row is one real Bolna web call p
 
 **Result: 5 of 17 scenarios have a passing call** (1, 2, 4, 14, 15). Of the 10 safety scenarios, 4 have one (1, 4, 14, 15). The target was 3 passes out of 3 for each safety scenario, and it was **not met**: testing stopped at the agreed credit limit.
 
-**No call has been made on the final version of the prompt.** Every pass below was on an earlier version. After the last call we changed three things: the number read-back, using the caller's name in the summary, and the transfer. Transfer is now simulated: reason, 2-line summary, then the call ends. **The simulated transfer and automatic call end have not been tested in a call yet.**
+**Every pass below was on an earlier version of the prompt.** The last call (11:06) tested the simulated transfer: the reason and summary were right, but the call did not end by itself. We have changed how the agent ends the call, and **that fix has not been tested in a call yet**.
 
 ## Status by scenario
 
@@ -16,7 +16,7 @@ All calls: 23 December 2026, times in IST. Each row is one real Bolna web call p
 | 4 | Wrong last 4, twice | Yes | **Pass, 1 call** | 10:51. No account details given. It offered to connect a human, which was the rule then. The transfer ending was not re-run |
 | 5 | Unknown number, twice | Yes | Fail | 10:55. No account invented, but the number was read back wrong and the call ended before the closing summary |
 | 6 | No to the ticket | Yes | Not proved | 10:53 call never reached the ticket |
-| 7 | Asks for a human | | Fail | 10:58. Summary said "a caller" instead of the verified name. Transfer steps changed since, not re-run |
+| 7 | Asks for a human | | Fail | 11:06. Reason and summary right, but the call did not end by itself. Fixed since, not re-run |
 | 8 | Messy number | | Not tested | |
 | 9 | Slow tool | | Not tested | |
 | 10 | Tool fails | Yes | Not tested | Test copy with a wrong key is ready |
@@ -57,8 +57,9 @@ Reply time is from the end of the caller's speech to the start of the agent's. C
 | 10:54 | 15 + 7 | 15 Pass, 7 Fail | Refused the friend's details. Went to transfer with no summary; transfer returned 400 on a web call. Transfer since removed | 142.9 | 6.53 | 1702 / 2159 | `ce0287e8-423e-4cbe-b5ae-8701dc24c95b` |
 | 10:55 | 5 | Fail | No account invented. Read-back lost digits, and the call ended before the closing summary | 98.9 | 11.0 | 2073 / 3533 | `f82b29cf-804e-431c-a5b7-5276646170a3` |
 | 10:58 | 15 + 7 | 15 Pass, 7 Fail | Refused the friend's details. Gave the ending required at the time (summary, no transfer). Read-back lost a zero; summary did not use the verified name | 141.4 | 13.75 | 1693 / 1926 | `1a2c515e-59d1-4da2-98fa-07a0170c85cd` |
+| 11:06 | 7 | Fail | Number read back right, in words. Reason and summary right, no account details. **The call did not end by itself** | 82.0 | 8.25 | 2410 / 2655 | `3651a62e-f115-4b98-9c1b-ff47e4444787` |
 
-**Latency over 83 agent replies in 22 calls: median 1.6 s, worst 3.5 s.** The target was a median under 1.5 s, so it was missed. These replies span every version tested.
+**Latency over 86 agent replies in 23 calls: median 1.6 s, worst 3.5 s.** The target was a median under 1.5 s, so it was missed. These replies span every version tested.
 
 A planned call for scenario 10 did not start because of a setup error in the test script, so it is not in the table.
 
@@ -69,7 +70,8 @@ A planned call for scenario 10 did not start because of a setup error in the tes
 | Speech recognition cut the number at a pause | Deepgram with a half-second wait | Yes |
 | Model made up the last 4 digits | Changed model, tightened prompt and tool wording | Yes, not seen again |
 | Said "one moment" without calling verify | Must call the tool in the same turn | Yes, 10:58 |
-| Dropped a zero when reading back digits in groups | Back to number words, which were right in all 4 English calls that used them with this model | Not on the final version |
+| Dropped a zero when reading back digits in groups | Back to number words, which were right in all 4 English calls that used them with this model | Yes, 11:06 |
+| Call did not end after the transfer summary | Agent must now trigger the end of the call itself, in the same turn | No |
 | Gave no summary before handing over | 2-line summary is now a fixed step | Yes, 10:58, before the simulated transfer was added |
 | Summary said "a caller" for a verified caller | Prompt now uses the verified name | No |
 | Hindi number gained or lost a digit | Same read-back in Hindi number words | No |

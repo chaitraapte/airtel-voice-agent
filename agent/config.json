@@ -112,7 +112,7 @@
         "call_terminate": 600,
         "hangup_after_silence": 60,
         "hangup_after_LLMCall": true,
-        "call_cancellation_prompt": "Decide whether this phone call is finished. It is finished ONLY if the assistant's latest message contains the transfer announcement (\"I am transferring your call because ...\" or \"मैं आपकी कॉल ट्रांसफ़र कर रही हूँ क्योंकि ...\") AND the two-sentence summary that follows it.\nIt is NOT finished if the assistant only offered or asked about a transfer, if the caller only asked for a human, if the announcement was made without the summary, or in any other situation, including thanks and goodbyes.",
+        "call_cancellation_prompt": "End the call for a transfer. The conversation is complete as soon as the transfer announcement (\"I am transferring your call because ...\" or \"मैं आपकी कॉल ट्रांसफ़र कर रही हूँ क्योंकि ...\") and the two-sentence summary have been given. End the call in the same turn as that summary. Do not wait for the caller to reply.\nThe conversation is NOT complete if a transfer was only offered or asked about, if the summary has not been given, or in any other situation, including thanks and goodbyes.",
         "interruptible_hangup_message": false,
         "number_of_words_for_interruption": 1,
         "check_if_user_online": true,

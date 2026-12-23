@@ -39,9 +39,10 @@ def wallet(): return deploy.api(E, 'GET', '/user/me').get('wallet')
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 start = wallet(); print('wallet before', start)
 FLOOR = 300  # agreed credit limit: never start a call below this wallet balance
+NEED = float(os.environ.get('CALL_COST', 20))  # most one call may use
 lock = threading.Lock()
 def run(sid):
-    if wallet() < FLOOR + 20: print('skipped', sid, '- credit limit'); return
+    if wallet() < FLOOR + NEED: print('skipped', sid, '- credit limit'); return
     s = scenarios.S[int(sid)]
     prof = tempfile.mkdtemp()
     p = subprocess.Popen(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '--headless=new', f'--user-data-dir={prof}', '--no-first-run', '--autoplay-policy=no-user-gesture-required', '--mute-audio', f'http://127.0.0.1:{PORT}/?s={sid}'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

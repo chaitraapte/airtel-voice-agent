@@ -9,7 +9,7 @@ Airtel internet support voice agent. 23 December 2026. Anything not measured or 
 | Median reply | **1.6 seconds** |
 | Worst reply | **3.5 seconds** |
 
-From 83 agent replies in 22 calls, across every version tested. Measured from the end of the caller's speech to the start of the agent's. The target was a median under 1.5 seconds, so it was missed. About half a second is a deliberate wait, so a pause inside a phone number does not cut the caller off.
+From 86 agent replies in 23 calls, across every version tested. Measured from the end of the caller's speech to the start of the agent's. The target was a median under 1.5 seconds, so it was missed. About half a second is a deliberate wait, so a pause inside a phone number does not cut the caller off.
 
 ## What a call costs
 
@@ -34,7 +34,7 @@ From 83 agent replies in 22 calls, across every version tested. Measured from th
 
 ## Is it ready?
 
-Not yet. 5 of 17 scenarios have a passing call, and the final prompt has not been tested in a call. Hindi calls have not passed. Every safety scenario should pass 3 times out of 3 before any customer uses it. See the [test log](../tests/TEST_LOG.md).
+Not yet. 5 of 17 scenarios have a passing call, all on earlier versions of the prompt. The automatic call end after a transfer failed its first test and the fix is not re-tested. Hindi calls have not passed. Every safety scenario should pass 3 times out of 3 before any customer uses it. See the [test log](../tests/TEST_LOG.md).
 
 ## Sources
 
