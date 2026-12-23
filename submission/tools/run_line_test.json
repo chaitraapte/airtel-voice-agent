@@ -1,0 +1,32 @@
+{
+  "name": "run_line_test",
+  "description": "Call this only after check_outage returned outage false for this verified caller. Never call it when data_left_gb is 0 or there is an outage. Tell the caller the result and the self-fix step, then ask if it helped. If this fails, say: \"Sorry, I could not check that just now.\" and never guess.",
+  "pre_call_message": {
+    "en": "I am running a quick test on your line. This takes a moment.",
+    "hi": "मैं आपकी लाइन की जाँच कर रही हूँ। एक पल लगेगा।"
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "mobile": {
+        "type": "string",
+        "description": "The 10-digit mobile number the caller confirmed. Copy your read-back exactly: the first group of 5 digits, then the second group of 5 digits, no spaces. Leave out +91."
+      }
+    },
+    "required": [
+      "mobile"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "mobile": "%(mobile)s"
+    },
+    "url": "${MESA_BASE_URL}/telecom/line-test",
+    "api_token": "Bearer ${MESA_API_KEY}",
+    "headers": {
+      "X-Mesa-Soft-Errors": "1"
+    }
+  }
+}

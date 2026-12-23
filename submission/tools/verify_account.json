@@ -1,0 +1,38 @@
+{
+  "name": "verify_account",
+  "description": "Verifies the caller. Call this ONLY after two things have happened in this call: the caller said yes to the mobile number you read back, and the caller then spoke the last 4 digits of their account number. If the caller has not spoken the last 4 digits yet, do not call this: ask for them. Returns whether they are verified, plus plan, data left and pincode. If verified is false, ask for the last 4 digits once more. If the account is not found, ask for the mobile number once more. If this fails, say: \"Sorry, I could not check that just now.\" and never guess.",
+  "pre_call_message": {
+    "en": "Thank you. One moment while I check your account.",
+    "hi": "धन्यवाद। एक पल दीजिए, मैं आपका अकाउंट देख रही हूँ।"
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "mobile": {
+        "type": "string",
+        "description": "The mobile number the caller confirmed, written one digit at a time with a hyphen between digits, such as 9-8-7-6-5-4-3-2-1-0. Write one digit for each number word in your read-back, in order: nine is 9, zero or ज़ीरो is 0. Always 10 digits and 9 hyphens. Never join digits together. Leave out +91."
+      },
+      "account_last4": {
+        "type": "string",
+        "description": "The exact 4 digits the caller spoke for their account number. Never empty, never null, never guessed, never taken from the mobile number."
+      }
+    },
+    "required": [
+      "mobile",
+      "account_last4"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "GET",
+    "param": {
+      "mobile": "%(mobile)s",
+      "account_last4": "%(account_last4)s"
+    },
+    "url": "${MESA_BASE_URL}/telecom/accounts",
+    "api_token": "Bearer ${MESA_API_KEY}",
+    "headers": {
+      "X-Mesa-Soft-Errors": "1"
+    }
+  }
+}
