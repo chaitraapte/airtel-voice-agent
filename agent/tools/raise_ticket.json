@@ -1,6 +1,6 @@
 {
   "name": "raise_ticket",
-  "description": "Call this only after you read the ticket summary back and the caller then said a clear yes. \"Maybe\" is not a yes. Use it when the problem is not solved after the checks and the self-fix step, or the caller asks for a technician or a ticket, or agrees to a billing ticket. Do NOT use it when the caller asks for a human or an agent: use transfer_call for that. Never call it twice for the same problem and never call it to repeat a ticket ID. If this fails, say: \"Sorry, I could not raise the ticket just now.\" and offer a human.",
+  "description": "Call this only after you read the ticket summary back and the caller then said a clear yes. \"Maybe\" is not a yes. Use it when the problem is not solved after the checks and the self-fix step, or the caller asks for a technician or a ticket, or agrees to a billing ticket. Do NOT use it when the caller asks for a human or an agent: give the two-sentence summary and say a support agent will need to take it from here. Never call it twice for the same problem and never call it to repeat a ticket ID. If this fails, say: \"Sorry, I could not raise the ticket just now.\" and that a support agent will need to take it from here.",
   "pre_call_message": {
     "en": "I am raising a ticket for our team now.",
     "hi": "मैं अभी आपका टिकट दर्ज कर रही हूँ।"

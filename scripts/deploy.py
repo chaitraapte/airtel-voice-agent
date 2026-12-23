@@ -7,7 +7,7 @@
 import json, os, re, sys, urllib.request, urllib.error
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV = os.path.join(ROOT, '.env')
-TOOLS = ['verify_account', 'check_outage', 'run_line_test', 'raise_ticket', 'transfer_call']
+TOOLS = ['verify_account', 'check_outage', 'run_line_test', 'raise_ticket']
 
 def env():
     d = {}
@@ -43,10 +43,7 @@ def build(e, broken=False):
     cfg, en = json.loads(read('config.json')), read('prompt.md')
     tools, params = [], {}
     for name in TOOLS:
-        if name == 'transfer_call' and not v.get('TRANSFER_NUMBER'):
-            print('WARNING: TRANSFER_NUMBER is not in .env, so transfer_call is NOT on the agent yet.'); continue
         t = json.loads(fill(read(f'tools/{name}.json'))); val = t.pop('value')
-        if name == 'transfer_call': val['param'] = json.dumps(val['param'])
         tools.append(t); params[name] = val
     if broken: cfg['agent_name'] += ' - BROKEN KEY TEST COPY'
     tc = cfg['tasks'][0]['tools_config']

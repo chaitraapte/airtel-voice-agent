@@ -18,6 +18,7 @@ flowchart TD
   D -- yes --> O{check_outage}
   O -- outage --> O1[Say cause and fix time]
   O -- none --> L{run_line_test}
+  A -. asks for a human at any point .-> H
   L -- fault --> S[Read one self-fix, ask if it worked]
   L -- line ok --> Q{Still down?}
   S --> Q
@@ -25,7 +26,7 @@ flowchart TD
   Q -- still down --> C{Summary read back. Clear yes?}
   C -- yes --> T[raise_ticket, read ID slowly]
   C -- no --> G
-  H[Offer a person: 2-line summary, then Transfer Call]
+  H[2-line summary. A support agent will need to take it from here]
 ```
 
 ## Components
@@ -37,7 +38,6 @@ flowchart LR
     STT[Speech to text<br/>Deepgram Nova-3<br/>backup Sarvam Saaras v4] --> LLM[Language model<br/>GPT-5.6 Luna<br/>backup Azure GPT-5.4 mini] --> TTS[Text to speech<br/>Sarvam Bulbul v4 Flash<br/>English and Hindi voices]
   end
   LLM <-->|HTTPS, class key| API[Mesa mock API<br/>accounts, outages,<br/>line-test, tickets]
-  LLM -->|Transfer Call, phone only| H[Human agent]
 ```
 
 ## What is in this repo
@@ -45,7 +45,7 @@ flowchart LR
 | Path | What it is |
 |---|---|
 | [agent/prompt.md](agent/prompt.md) | System prompt. [prompt.hi.md](agent/prompt.hi.md) is added when the call is in Hindi |
-| [agent/tools/](agent/tools) | Tool JSON: 4 API tools and Transfer Call |
+| [agent/tools/](agent/tools) | Tool JSON for the 4 API tools |
 | [agent/config.json](agent/config.json) | Models, voices, backups and call settings |
 | [scripts/deploy.py](scripts/deploy.py) | Creates or updates the Bolna agent from `agent/` |
 | [scripts/check_secrets.sh](scripts/check_secrets.sh) | Blocks a commit that contains a key or phone number |
@@ -53,19 +53,20 @@ flowchart LR
 
 ## Set it up
 
-1. Copy `.env.example` to `.env` and fill in `BOLNA_API_KEY`, `MESA_API_KEY` and `TRANSFER_NUMBER` (`+91` and 10 digits). `.env` is never committed.
+1. Copy `.env.example` to `.env` and fill in `BOLNA_API_KEY` and `MESA_API_KEY`. `.env` is never committed.
 2. Run `python3 scripts/deploy.py`. It needs only Python 3.
 3. Optional: run `python3 tests/run_calls.py 1 2` to place test calls. This needs macOS and Chrome, and spends Bolna credit.
 
-In the tool JSON, `${MESA_API_KEY}` and `${TRANSFER_NUMBER}` are placeholders. The deploy script fills them from `.env`.
+In the tool JSON, `${MESA_API_KEY}` is a placeholder. The deploy script fills it from `.env`.
 
 ## Choices worth knowing
 
-- **`raise_ticket` was changed from the case text.** The original description also fired when a caller asked for a human. That now goes only to Transfer Call.
+- **`raise_ticket` was changed from the case text.** The original description also fired when a caller asked for a human. Now a request for a human gets the summary ending instead, never a ticket.
+- **No live call transfer.** It was dropped from scope. When a person is needed, Asha gives a 2-line summary (who, issue, what was tried) and says a support agent will need to take it from here. She never claims to transfer the call or promises a callback.
 - **Deepgram instead of Sarvam for speech recognition.** Sarvam ended the caller's turn during a 0.18 second pause inside a phone number, so half the number was lost.
 - **GPT-5.6 Luna instead of GPT-5.4 mini.** GPT-5.4 mini called `verify_account` with made-up last 4 digits before asking for them. We did not use GPT-4.1 mini because it shuts down on 31 December 2026.
 
 ## Known limits
 
-- Transfer Call needs a phone call. It cannot connect from the browser link.
+- Asha cannot hand a live call to a person. The 2-line summary is spoken and stays in the call record.
 - The automated tests use clear synthetic voices, not noisy homes.
