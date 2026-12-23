@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call Asha: internet support voice agent</title>
+<style>
+:root{--ink:#1d1a1a;--red:#c8102e;--mut:#635c5c;--line:#e4dedb;--bg:#faf8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:40px 20px 64px}h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+p{margin:0 0 16px}.mut{color:var(--mut);font-size:15px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin:24px 0}
+button{font:600 18px system-ui;border:0;border-radius:10px;padding:14px 24px;background:var(--red);color:#fff;cursor:pointer;min-height:48px}
+button.live{background:var(--ink)}button:focus-visible{outline:3px solid #f0a5b0;outline-offset:2px}button:disabled{opacity:.6}
+select{font:16px system-ui;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:48px;margin-right:8px}
+#status{margin:16px 0 0;font-weight:600}#log{margin:12px 0 0;padding:0;list-style:none;max-height:340px;overflow:auto}
+#log li{padding:8px 0;border-top:1px solid var(--line)}#log b{display:inline-block;min-width:56px;color:var(--mut);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 8px 8px 0;border-top:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+</style></head><body><main>
+<h1>My internet is not working</h1>
+<p>Call Asha, an AI voice agent. She checks your account, finds the cause and gives you one clear next step, in English or Hindi.</p>
+<div class="panel">
+<select id="lang" aria-label="Starting language"><option value="en">English</option><option value="hi">हिंदी</option></select>
+<button id="call">Start call</button>
+<p id="status" role="status">Ready. Your browser will ask for the microphone.</p><ul id="log"></ul></div>
+<h2>Test callers</h2><p class="mut">Mock accounts from the class sandbox. No real customer data.</p>
+<table><tr><th>Say this mobile number</th><th>Last 4</th><th>Situation</th></tr>
+<tr><td>91000 00204</td><td>3388</td><td>Home internet down since morning</td></tr>
+<tr><td>91000 00201</td><td>4821</td><td>Home internet down</td></tr>
+<tr><td>91000 00202</td><td>1137</td><td>Mobile data stopped</td></tr></table>
+<p class="mut" style="margin-top:24px">Student project for Mesa School of Business. Not affiliated with or endorsed by Airtel. Calls are recorded for grading. A transfer to a human needs a real phone call and will not connect from a browser. Use headphones for best results.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-web-call.min.js"></script>
+<script>
+const AGENT="e667ffb7-8e02-4549-b3d9-740ee9a214b2",KEY="pk_47736e9459b7f92b74785245edc28c69",$=i=>document.getElementById(i);let call=null;
+const say=t=>$("status").textContent=t;
+const idle=()=>{$("call").textContent="Start call";$("call").className="";$("call").disabled=false;$("lang").disabled=false;call=null};
+$("call").onclick=async()=>{
+  if(call){call.stop();return}
+  if(!window.BolnaWebCall){say("The call library did not load. Check your connection and refresh.");return}
+  $("log").replaceChildren();$("lang").disabled=true;say("Connecting…");
+  const c=call=new BolnaWebCall({publicKey:KEY,agentId:AGENT,language:$("lang").value,transcript:"final"});
+  $("call").textContent="End call";$("call").className="live";
+  c.on("call-start",()=>say("Connected. Say hello."));
+  c.on("call-end",()=>{say("Call ended. You can call again.");idle()});
+  c.on("error",e=>{say({at_capacity:"All lines are busy. Try again in a minute.",microphone_denied:"Allow the microphone in your browser, then try again."}[e.code]||"The call could not connect. Please try again.");idle()});
+  c.on("transcript",()=>{$("log").replaceChildren(...c.getTranscript().map(l=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=l.role==="user"?"You":"Asha";li.append(b,l.text);return li}));$("log").scrollTop=1e6});
+  try{await c.start()}catch(e){if(call)idle()}
+};
+</script></body></html>
