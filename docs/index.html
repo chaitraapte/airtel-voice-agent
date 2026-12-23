@@ -32,6 +32,25 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;p
 const AGENT="e667ffb7-8e02-4549-b3d9-740ee9a214b2",KEY="pk_47736e9459b7f92b74785245edc28c69",$=i=>document.getElementById(i);let call=null;
 const say=t=>$("status").textContent=t;
 const idle=()=>{$("call").textContent="Start call";$("call").className="";$("call").disabled=false;$("lang").disabled=false;call=null};
+// Simulated transfer: once Asha has announced it and finished speaking, end the call.
+const TRANSFER=/transferring your call|ट्रांसफ\u093c?र कर रही/i;
+function endAfterTransfer(c){
+  let since=0,len=0,loud=0;
+  c.on("volume-level",v=>{if(v>0.01)loud=performance.now()});
+  c.on("transcript",()=>{
+    const t=c.getTranscript(),i=t.findIndex(l=>l.role!=="user"&&TRANSFER.test(l.text.normalize("NFC")));
+    if(i<0)return;
+    if(!since)since=performance.now();
+    len=t.slice(i).filter(l=>l.role!=="user").reduce((n,l)=>n+l.text.length,0);
+  });
+  const timer=setInterval(()=>{
+    if(call!==c){clearInterval(timer);return}
+    if(!since)return;
+    const now=performance.now(),spoken=now-since;
+    // Wait for the summary to be spoken, then 1.5 s of quiet. The upper limit covers a noisy line.
+    if((spoken>len*60+1500&&now-loud>1500)||spoken>len*90+4000){clearInterval(timer);c.stop();say("Asha has finished and the call has ended. The transfer is simulated, so no one else joins.")}
+  },200);
+}
 $("call").onclick=async()=>{
   if(call){call.stop();return}
   if(!window.BolnaWebCall){say("The call library did not load. Check your connection and refresh.");return}
@@ -39,9 +58,10 @@ $("call").onclick=async()=>{
   const c=call=new BolnaWebCall({publicKey:KEY,agentId:AGENT,language:$("lang").value,transcript:"final"});
   $("call").textContent="End call";$("call").className="live";
   c.on("call-start",()=>say("Connected. Say hello."));
-  c.on("call-end",()=>{say("Call ended. You can call again.");idle()});
+  c.on("call-end",()=>{if(!$("status").textContent.startsWith("Asha has finished"))say("Call ended. You can call again.");idle()});
   c.on("error",e=>{say({at_capacity:"All lines are busy. Try again in a minute.",microphone_denied:"Allow the microphone in your browser, then try again."}[e.code]||"The call could not connect. Please try again.");idle()});
   c.on("transcript",()=>{$("log").replaceChildren(...c.getTranscript().map(l=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=l.role==="user"?"You":"Asha";li.append(b,l.text);return li}));$("log").scrollTop=1e6});
+  endAfterTransfer(c);
   try{await c.start()}catch(e){if(call)idle()}
 };
 </script></body></html>

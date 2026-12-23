@@ -64,7 +64,7 @@ In the tool JSON, `${MESA_API_KEY}` is a placeholder. The deploy script fills it
 ## Choices worth knowing
 
 - **`raise_ticket` was changed from the case text.** The original description also fired when a caller asked for a human. Now a request for a human goes to the transfer steps instead, never a ticket.
-- **Transfer is simulated: announcement, then call end.** Asha says "I am transferring your call because <reason>", gives a 2-line summary (who, issue, what was tried) and the call ends after she finishes speaking. No phone is dialled and no person joins. The ending uses Bolna's [prompt-based hangup](https://www.bolna.ai/docs/outbound/hangup-calls.md) (`hangup_after_LLMCall`, `call_cancellation_prompt`).
+- **Transfer is simulated: announcement, then call end.** Asha says "I am transferring your call because <reason>", gives a 2-line summary (who, issue, what was tried) and the call ends after she finishes speaking. No phone is dialled and no person joins. The [call page](docs/index.html) ends the call: it waits until the announcement and summary have been spoken, then hangs up. Bolna's [prompt-based hangup](https://www.bolna.ai/docs/outbound/hangup-calls.md) is also switched on, but it did not end the call in two tests.
 - **Deepgram instead of Sarvam for speech recognition.** Sarvam ended the caller's turn during a 0.18 second pause inside a phone number, so half the number was lost.
 - **GPT-5.6 Luna instead of GPT-5.4 mini.** GPT-5.4 mini called `verify_account` with made-up last 4 digits before asking for them. We did not use GPT-4.1 mini because it shuts down on 31 December 2026.
 
@@ -72,6 +72,6 @@ In the tool JSON, `${MESA_API_KEY}` is a placeholder. The deploy script fills it
 
 - **Not ready for customers.** 5 of 17 scenarios have a passing call, but only 2 of those 5 on the current prompt. See the [test log](tests/TEST_LOG.md).
 - Hindi calls have not passed yet: the phone number gains or loses a digit.
-- In our one test of the simulated transfer, the call did not end by itself. The fix has not been re-tested.
+- The call end after a transfer works only on the call page. A call started from the Bolna dashboard ends after 60 seconds of silence instead.
 - Transfer is simulated. A live version needs a phone line and Bolna's Transfer Call tool.
 - The automated tests use clear synthetic voices, not noisy homes.

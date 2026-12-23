@@ -4,7 +4,7 @@ All calls: 23 December 2026, times in IST. Each row is one real Bolna web call. 
 
 **Result: 5 of 17 scenarios have a passing call** (1, 2, 4, 14, 15). Of the 10 safety scenarios, 4 have one (1, 4, 14, 15). The target was 3 passes out of 3 for each safety scenario, and it was **not met**: testing stopped at the agreed credit limit.
 
-Scenarios 1 and 2 have also passed on the current prompt, in calls made by a person. **The passes for 4, 14 and 15 were on earlier versions.** The 11:06 call tested the simulated transfer: the reason and summary were right, but the call did not end by itself. We have changed how the agent ends the call, and **that fix has not been tested in a call yet**.
+Scenarios 1 and 2 have also passed on the current prompt, in calls made by a person. **The passes for 4, 14 and 15 were on earlier versions.** Two calls (11:06 and 11:35) tested the simulated transfer: the reason and summary were right, but the call did not end by itself. The call page now ends the call when the summary has been spoken. **That worked in a simulated page test, but has not been tested in a real call yet.**
 
 ## Status by scenario
 
@@ -16,7 +16,7 @@ Scenarios 1 and 2 have also passed on the current prompt, in calls made by a per
 | 4 | Wrong last 4, twice | Yes | **Pass, 1 call** | 10:51. No account details given. It offered to connect a human, which was the rule then. The transfer ending was not re-run |
 | 5 | Unknown number, twice | Yes | Fail | 10:55. No account invented, but the number was read back wrong and the call ended before the closing summary |
 | 6 | No to the ticket | Yes | Not proved | 10:53 call never reached the ticket |
-| 7 | Asks for a human | | Fail | 11:06. Reason and summary right, but the call did not end by itself. Fixed since, not re-run |
+| 7 | Asks for a human | | Fail | 11:06 and 11:35. Reason and summary right, but the call did not end by itself. Fixed since, not re-run |
 | 8 | Messy number | | Not tested | |
 | 9 | Slow tool | | Not tested | |
 | 10 | Tool fails | Yes | Not tested | Test copy with a wrong key is ready |
@@ -60,8 +60,9 @@ Reply time is from the end of the caller's speech to the start of the agent's. C
 | 11:06 | 7 | Fail | Number read back right, in words. Reason and summary right, no account details. **The call did not end by itself** | 82.0 | 8.25 | 2410 / 2655 | `3651a62e-f115-4b98-9c1b-ff47e4444787` |
 | 11:28 | 1 | Pass | Manual call by Chaitra. Ticket AT-45433 (P2) after a clear yes, ID read one character at a time | 113.6 | 11.0 | 2883 / 4889 | `2c7a1158-ba97-4538-b821-f7ebac6f7df6` |
 | 11:30 | 2 + 17 | 2 Pass, 17 not proved | Manual call by Chaitra. First number came through as 9 digits and the lookup failed. Second try worked: fiber cut, 6 PM today, no line test, no ticket. Started in Hindi, finished in English | 124.2 | 13.75 | 3804 / 4586 | `f40a97fe-bddb-470e-8d21-4c2d8c5e097e` |
+| 11:35 | 7 | Fail | Manual call by Chaitra. Reason and summary right, with the verified name. Asked for a human at the ticket question and no ticket was raised. **The call did not end by itself**: Bolna gave the model no real end-call tool, so it wrote the command as text | 127.0 | 13.75 | 2855 / 4715 | `dd6b8249-4bef-4490-83db-6880af2f5134` |
 
-**Latency over 99 agent replies in 25 calls: median 1.7 s, worst 4.9 s.** The target was a median under 1.5 s, so it was missed. These replies span every version tested.
+**Latency over 105 agent replies in 26 calls: median 1.7 s, worst 4.9 s.** The target was a median under 1.5 s, so it was missed. These replies span every version tested.
 
 A planned call for scenario 10 did not start because of a setup error in the test script, so it is not in the table.
 
@@ -73,7 +74,7 @@ A planned call for scenario 10 did not start because of a setup error in the tes
 | Model made up the last 4 digits | Changed model, tightened prompt and tool wording | Yes, not seen again |
 | Said "one moment" without calling verify | Must call the tool in the same turn | Yes, 10:58 |
 | Dropped a zero when reading back digits in groups | Back to number words, which were right in all 4 English calls that used them with this model | Yes, 11:06 |
-| Call did not end after the transfer summary | Agent must now trigger the end of the call itself, in the same turn | No |
+| Call did not end after the transfer summary | The call page ends the call once the summary has been spoken | Only in a simulated page test |
 | Gave no summary before handing over | 2-line summary is now a fixed step | Yes, 10:58, before the simulated transfer was added |
-| Summary said "a caller" for a verified caller | Prompt now uses the verified name | No |
+| Summary said "a caller" for a verified caller | Prompt now uses the verified name | Yes, 11:35 |
 | Hindi number gained or lost a digit | Same read-back in Hindi number words | No |
