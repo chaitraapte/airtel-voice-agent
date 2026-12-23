@@ -7,6 +7,8 @@ Airtel internet support voice agent. 23 December 2026. Anything not measured or 
 | | Measured |
 |---|---|
 | Median reply | **1.7 seconds** |
+| Median, calls made by a person (26 replies, 5 calls) | **3.8 seconds** |
+| Median, automated calls (86 replies, 23 calls) | 1.6 seconds |
 | Worst reply | **5.0 seconds** |
 
 From 112 agent replies in 28 calls, across every version tested. Measured from the end of the caller's speech to the start of the agent's. The target was a median under 1.5 seconds, so it was missed. About half a second is a deliberate wait, so a pause inside a phone number does not cut the caller off.
