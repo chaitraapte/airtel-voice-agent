@@ -23,8 +23,8 @@
             "provider": "openai",
             "model": "gpt-5.6-luna",
             "temperature": 1,
-            "reasoning_effort": "none",
-            "max_tokens": 300,
+            "reasoning_effort": "low",
+            "max_tokens": 700,
             "fallbacks": [
               {
                 "provider": "azure",
@@ -110,11 +110,11 @@
       },
       "task_config": {
         "call_terminate": 600,
-        "hangup_after_silence": 40,
+        "hangup_after_silence": 60,
         "hangup_after_LLMCall": false,
         "number_of_words_for_interruption": 1,
         "check_if_user_online": true,
-        "trigger_user_online_message_after": 15,
+        "trigger_user_online_message_after": 10,
         "check_user_online_message": {
           "en": "Are you still there? Take your time.",
           "hi": "क्या आप लाइन पर हैं? आराम से देख लीजिए।"

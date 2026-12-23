@@ -10,7 +10,7 @@
     "properties": {
       "mobile": {
         "type": "string",
-        "description": "The verified caller's 10-digit mobile number, digits only."
+        "description": "The 10-digit mobile number the caller confirmed. Copy your read-back exactly: the first group of 5 digits, then the second group of 5 digits, no spaces. Leave out +91."
       }
     },
     "required": [

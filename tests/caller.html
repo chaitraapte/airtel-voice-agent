@@ -20,6 +20,7 @@ call.on("call-start",()=>log("start",""));
 setTimeout(()=>finish("time limit"),(sc.limit||200)*1000);
 setInterval(()=>{ if(talking||done||!fresh.length)return;
  const quiet=performance.now()-vol,last=fresh[fresh.length-1];
+ if(performance.now()-arr<fresh.reduce((n,t)=>n+t.length,0)*62)return; // never talk over the agent
  const filler=FILL.test(last)&&last.length<90;
  if(quiet<(filler?9000:1400)&&(filler||performance.now()-arr<need))return;
  const said=fresh.join(" ");
