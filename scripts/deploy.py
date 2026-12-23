@@ -13,7 +13,7 @@ def env():
     d = {}
     for line in open(ENV):
         if '=' in line and not line.lstrip().startswith('#'):
-            k, v = line.strip().split('=', 1); d[k.replace('export ', '')] = v.strip().strip('"\'')
+            k, v = line.strip().split('=', 1); d[k.replace('export ', '').strip().upper()] = v.strip().strip('"\'')
     d.setdefault('MESA_BASE_URL', 'https://api-production-ace1b4c4.up.railway.app/v1')
     return d
 
