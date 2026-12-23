@@ -1,6 +1,6 @@
 {
   "name": "verify_account",
-  "description": "Call this first, once the caller has confirmed the mobile number you read back and given the last 4 digits of their account number. Returns whether they are verified, plus plan, data left and pincode. If verified is false, ask for the last 4 digits once more. If the account is not found, ask for the mobile number once more. Never call it more than twice for wrong details. If this fails, say: \"Sorry, I could not check that just now.\" and never guess.",
+  "description": "Verifies the caller. Call this ONLY after two things have happened in this call: the caller said yes to the mobile number you read back, and the caller then spoke the last 4 digits of their account number. If the caller has not spoken the last 4 digits yet, do not call this: ask for them. Returns whether they are verified, plus plan, data left and pincode. If verified is false, ask for the last 4 digits once more. If the account is not found, ask for the mobile number once more. If this fails, say: \"Sorry, I could not check that just now.\" and never guess.",
   "pre_call_message": {
     "en": "Thank you. One moment while I check your account.",
     "hi": "धन्यवाद। एक पल दीजिए, मैं आपका अकाउंट देख रही हूँ।"
@@ -14,7 +14,7 @@
       },
       "account_last4": {
         "type": "string",
-        "description": "The last 4 digits of the account number, digits only."
+        "description": "The exact 4 digits the caller spoke for their account number. Never empty, never null, never guessed, never taken from the mobile number."
       }
     },
     "required": [

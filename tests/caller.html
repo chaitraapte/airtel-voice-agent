@@ -1,0 +1,36 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Automated test caller</title><script src="/sdk.js"></script><script>
+// Plays spoken caller lines into a live Bolna web call and reacts to what the agent says.
+(async()=>{
+const id=new URLSearchParams(location.search).get("s"),sc=await(await fetch("/scenario/"+id)).json();
+const ac=new AudioContext({sampleRate:24000}),out=ac.createMediaStreamDestination();
+const hum=ac.createOscillator(),g=ac.createGain();g.gain.value=0.00005;hum.connect(g).connect(out);hum.start();
+navigator.mediaDevices.getUserMedia=async()=>out.stream.clone(); // the SDK stops the first stream after its permission check
+const clips={};for(const r of sc.rules)if(r.say)clips[r.say]=await ac.decodeAudioData(await(await fetch("/clip?v="+encodeURIComponent(r.voice||sc.voice)+"&t="+encodeURIComponent(r.say))).arrayBuffer());
+const T0=performance.now(),ev=[],log=(k,v)=>ev.push({t:Math.round(performance.now()-T0),k,v});
+const FILL=/one moment while i check|let me check for any network|running a quick test|raising a ticket for our team|पल दीजिए|देख रही हूँ|जाँच कर रही|दर्ज कर रही/i;
+let arr=0,need=0,vol=performance.now(),seen=new Map(),fresh=[],talking=false,done=false,over=null,idle=0;
+const call=new BolnaWebCall({sessionUrl:"/session?s="+id,transcript:"final"});
+const finish=async why=>{if(done)return;done=true;log("finish",why);const tr=call.getTranscript();try{await call.stop()}catch(e){}
+ await fetch("/result",{method:"POST",body:JSON.stringify({id,run:call.getRunId(),why,ev,transcript:tr})})};
+call.on("volume-level",v=>{if(v>0.01)vol=Math.max(vol,performance.now())});
+call.on("transcript",e=>{if(e.role==="assistant"&&!e.removed&&!seen.has(e.id)){seen.set(e.id,1);fresh.push(e.text);vol=arr=performance.now()+600;need=e.text.length*85+2500;log("agent",e.text);idle=0}else if(e.role==="user")log("heard",e.text)});
+call.on("error",e=>{log("error",e.code+" "+e.message);finish("error "+e.code)});
+call.on("call-end",e=>finish("call-end "+e.reason));
+call.on("call-start",()=>log("start",""));
+setTimeout(()=>finish("time limit"),(sc.limit||200)*1000);
+setInterval(()=>{ if(talking||done||!fresh.length)return;
+ const quiet=performance.now()-vol,last=fresh[fresh.length-1];
+ const filler=FILL.test(last)&&last.length<90;
+ if(quiet<(filler?9000:1400)&&(filler||performance.now()-arr<need))return;
+ const said=fresh.join(" ");
+ const r=sc.rules.find(r=>new RegExp(r.when,"i").test(said)&&(r.n=(r.n||0))<(r.max||1));
+ fresh=[];
+ if(!r){log("no-rule",said);over=over||setTimeout(()=>finish("script complete"),9000);return}
+ clearTimeout(over);over=null;r.n++;
+ if(r.end&&!r.say)return finish("script complete");
+ const s=ac.createBufferSource();s.buffer=clips[r.say];s.connect(out);talking=true;log("caller",r.say);
+ s.onended=()=>{talking=false;vol=performance.now();if(r.end)setTimeout(()=>finish("script complete"),r.wait||7000)};s.start();
+},150);
+try{await call.start()}catch(e){log("error",String(e));finish("start failed")}
+})();
+</script>

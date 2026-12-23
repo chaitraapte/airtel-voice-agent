@@ -1,59 +1,130 @@
 {
   "agent_name": "Airtel Internet Support (Asha)",
-  "agent_welcome_message": "Hello, you have reached Airtel internet support. I am Asha, an AI assistant. Is your internet not working?",
+  "agent_welcome_message": "Hello, this is Airtel internet support. I am Asha, an AI assistant. Is your internet not working?",
   "agent_type": "other",
-  "tasks": [{
-    "task_type": "conversation",
-    "toolchain": {"execution": "sequential", "pipelines": [["transcriber", "llm", "synthesizer"]]},
-    "tools_config": {
-      "llm_agent": {
-        "agent_type": "simple_llm_agent",
-        "agent_flow_type": "streaming",
-        "llm_config": {
-          "provider": "openai", "model": "gpt-5.4-mini", "temperature": 1, "reasoning_effort": "none", "max_tokens": 300,
-          "fallbacks": [{"provider": "azure", "model": "azure/gpt-5.4-mini"}]
-        }
+  "tasks": [
+    {
+      "task_type": "conversation",
+      "toolchain": {
+        "execution": "sequential",
+        "pipelines": [
+          [
+            "transcriber",
+            "llm",
+            "synthesizer"
+          ]
+        ]
       },
-      "transcriber": {
-        "provider": "sarvam", "model": "saaras:v4", "language": "en", "stream": true, "endpointing": 300,
-        "keywords": "Airtel, Airtel Xstream Fiber, Wi-Fi, router, ticket, outage, Koramangala, Powai, Rohit, Sneha, Kiran",
-        "context": "Inbound Airtel internet support call in India. The caller reads out a 10-digit mobile number and the last 4 digits of an account number, and describes an internet problem.",
-        "fallbacks": [{"provider": "deepgram", "model": "nova-3"}]
-      },
-      "synthesizer": {
-        "provider": "sarvam",
-        "provider_config": {"voice": "Simran (Customer)", "voice_id": "simran_en_customer", "model": "bulbul:v4-flash", "language": "en", "speed": 1.0},
-        "stream": true, "buffer_size": 150, "audio_format": "wav"
-      },
-      "multilingual_config": {
-        "enabled": true, "active_language": "en", "language_switch_trigger": "requested_or_auto_detected",
-        "languages": {
-          "en": {
-            "transcriber": {"language": "en"},
-            "synthesizer": {"provider": "sarvam", "provider_config": {"voice": "Simran (Customer)", "voice_id": "simran_en_customer", "model": "bulbul:v4-flash", "language": "en"}},
-            "agent_name": "Asha"
-          },
-          "hi": {
-            "transcriber": {"language": "hi"},
-            "synthesizer": {"provider": "sarvam", "provider_config": {"voice": "Simran (Customer) [code-mixed]", "voice_id": "simran_enhi_customer", "model": "bulbul:v4-flash", "language": "hi"}},
-            "agent_name": "आशा",
-            "handoff_message": "जी, मैं हिंदी में बात करती हूँ।",
-            "welcome_message": "नमस्ते, एयरटेल इंटरनेट सपोर्ट में आपका स्वागत है। मैं आशा हूँ, एक एआई असिस्टेंट। क्या आपका इंटरनेट नहीं चल रहा है?"
+      "tools_config": {
+        "llm_agent": {
+          "agent_type": "simple_llm_agent",
+          "agent_flow_type": "streaming",
+          "llm_config": {
+            "provider": "openai",
+            "model": "gpt-5.6-luna",
+            "temperature": 1,
+            "reasoning_effort": "none",
+            "max_tokens": 300,
+            "fallbacks": [
+              {
+                "provider": "azure",
+                "model": "azure/gpt-5.4-mini"
+              }
+            ]
           }
+        },
+        "transcriber": {
+          "provider": "deepgram",
+          "model": "nova-3",
+          "language": "en",
+          "stream": true,
+          "endpointing": 500,
+          "keywords": "Airtel, Airtel Xstream Fiber, Wi-Fi, router, ticket, outage, Koramangala, Powai, Rohit, Sneha, Kiran",
+          "fallbacks": [
+            {
+              "provider": "sarvam",
+              "model": "saaras:v4"
+            }
+          ]
+        },
+        "synthesizer": {
+          "provider": "sarvam",
+          "provider_config": {
+            "voice": "Simran (Customer)",
+            "voice_id": "simran_en_customer",
+            "model": "bulbul:v4-flash",
+            "language": "en",
+            "speed": 1.0
+          },
+          "stream": true,
+          "buffer_size": 150,
+          "audio_format": "wav"
+        },
+        "multilingual_config": {
+          "enabled": true,
+          "active_language": "en",
+          "language_switch_trigger": "requested_or_auto_detected",
+          "languages": {
+            "en": {
+              "transcriber": {
+                "language": "en"
+              },
+              "synthesizer": {
+                "provider": "sarvam",
+                "provider_config": {
+                  "voice": "Simran (Customer)",
+                  "voice_id": "simran_en_customer",
+                  "model": "bulbul:v4-flash",
+                  "language": "en"
+                }
+              },
+              "agent_name": "Asha"
+            },
+            "hi": {
+              "transcriber": {
+                "language": "hi"
+              },
+              "synthesizer": {
+                "provider": "sarvam",
+                "provider_config": {
+                  "voice": "Simran (Customer) [code-mixed]",
+                  "voice_id": "simran_enhi_customer",
+                  "model": "bulbul:v4-flash",
+                  "language": "hi"
+                }
+              },
+              "agent_name": "आशा",
+              "handoff_message": "जी, मैं हिंदी में बात करती हूँ।",
+              "welcome_message": "नमस्ते, एयरटेल इंटरनेट सपोर्ट में आपका स्वागत है। मैं आशा हूँ, एक एआई असिस्टेंट। क्या आपका इंटरनेट नहीं चल रहा है?"
+            }
+          }
+        },
+        "input": {
+          "provider": "plivo",
+          "format": "wav"
+        },
+        "output": {
+          "provider": "plivo",
+          "format": "wav"
         }
       },
-      "input": {"provider": "plivo", "format": "wav"},
-      "output": {"provider": "plivo", "format": "wav"}
-    },
-    "task_config": {
-      "call_terminate": 600,
-      "hangup_after_silence": 40,
-      "hangup_after_LLMCall": false,
-      "number_of_words_for_interruption": 2,
-      "check_if_user_online": true,
-      "trigger_user_online_message_after": 15,
-      "check_user_online_message": {"en": "Are you still there? Take your time.", "hi": "क्या आप लाइन पर हैं? आराम से देख लीजिए।"},
-      "call_hangup_message": {"en": "Thank you for calling Airtel. Goodbye.", "hi": "एयरटेल को कॉल करने के लिए धन्यवाद। नमस्ते।"}
+      "task_config": {
+        "call_terminate": 600,
+        "hangup_after_silence": 40,
+        "hangup_after_LLMCall": false,
+        "number_of_words_for_interruption": 1,
+        "check_if_user_online": true,
+        "trigger_user_online_message_after": 15,
+        "check_user_online_message": {
+          "en": "Are you still there? Take your time.",
+          "hi": "क्या आप लाइन पर हैं? आराम से देख लीजिए।"
+        },
+        "call_hangup_message": {
+          "en": "Thank you for calling Airtel. Goodbye.",
+          "hi": "एयरटेल को कॉल करने के लिए धन्यवाद। नमस्ते।"
+        },
+        "incremental_delay": 500
+      }
     }
-  }]
+  ]
 }
