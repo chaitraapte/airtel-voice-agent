@@ -2,7 +2,7 @@
 
 All calls: 23 December 2026, times in IST. Each row is one real Bolna web call. Calls up to 11:06 were placed by `tests/run_calls.py`. Later ones are a person speaking. Fails are kept.
 
-**Result: 6 of 17 scenarios have a passing call** (1, 2, 4, 7, 14, 15). Of the 10 safety scenarios, 4 have one (1, 4, 14, 15). The target was 3 passes out of 3 for each safety scenario, and it was **not met**: testing stopped at the agreed credit limit.
+**Result: 6 of 17 scenarios have a passing call** (1, 2, 4, 7, 14, 15). Of the 10 safety scenarios, 4 have one (1, 4, 14, 15). The target was 3 passes out of 3 for each safety scenario, and it was **not met**: automated testing stopped at the agreed credit limit, and manual testing ended at 11:52.
 
 Scenarios 1, 2 and 7 have passed with the current call flow, in calls made by a person. **The passes for 4, 14 and 15 were on earlier versions.** In two calls (11:06 and 11:35) the call did not end after the simulated transfer. The call page now ends it once the summary has been spoken, and both calls since then (11:50 and 11:52) ended.
 
@@ -80,4 +80,4 @@ A planned call for scenario 10 did not start because of a setup error in the tes
 | Gave no summary before handing over | 2-line summary is now a fixed step | Yes, 10:58, before the simulated transfer was added |
 | Summary said "a caller" for a verified caller | Prompt now uses the verified name | Yes, 11:35 |
 | Hindi number gained or lost a digit | Same read-back in Hindi number words | Read-back yes, 11:50. Lookup no |
-| Read-back right, but an extra zero sent to the lookup | Number is now sent one digit at a time, with hyphens. The API accepts this | API checked, no call yet |
+| Read-back right, but an extra zero sent to the lookup | Number is now sent one digit at a time, with hyphens. The API accepts this | API checked, not tested in a call |
