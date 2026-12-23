@@ -1,37 +1,72 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Call Asha: internet support voice agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap">
 <style>
-:root{--ink:#1d1a1a;--red:#c8102e;--mut:#635c5c;--line:#e4dedb;--bg:#faf8f6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:680px;margin:0 auto;padding:40px 20px 64px}h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
-p{margin:0 0 16px}.mut{color:var(--mut);font-size:15px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin:24px 0}
-button{font:600 18px system-ui;border:0;border-radius:10px;padding:14px 24px;background:var(--red);color:#fff;cursor:pointer;min-height:48px}
-button.live{background:var(--ink)}button:focus-visible{outline:3px solid #f0a5b0;outline-offset:2px}button:disabled{opacity:.6}
-select{font:16px system-ui;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:48px;margin-right:8px}
-#status{margin:16px 0 0;font-weight:600}#log{margin:12px 0 0;padding:0;list-style:none;max-height:340px;overflow:auto}
-#log li{padding:8px 0;border-top:1px solid var(--line)}#log b{display:inline-block;min-width:56px;color:var(--mut);font-weight:600}
-table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 8px 8px 0;border-top:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+:root{--ink:#241416;--mut:#6b5558;--red:#e40000;--deep:#a80010;--line:#f0d5d7;--orb:min(300px,34vh,64vw)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;background:
+ radial-gradient(60% 50% at 0 0,#ffdcd8 0,transparent 70%),radial-gradient(50% 55% at 100% 12%,#ffe9e2 0,transparent 70%),radial-gradient(70% 45% at 50% 108%,#ffc9cd 0,transparent 72%),#fffafa}
+main{min-height:100dvh;max-width:860px;margin:0 auto;padding:20px 20px 16px;display:flex;flex-direction:column;align-items:center}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:700;font-size:18px}.brand span{font-weight:400;color:var(--mut)}
+.seg{display:flex;background:#fff;border-radius:99px;padding:4px;box-shadow:0 2px 14px #a8001014}
+.seg label{position:relative;cursor:pointer}.seg input,.chips input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:inherit}
+.seg span{display:grid;place-items:center;min-height:40px;padding:0 16px;border-radius:99px;font-weight:600;color:var(--mut)}
+.seg input:checked+span{background:var(--red);color:#fff}.seg input:disabled+span{opacity:.6}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.06;letter-spacing:-.03em;text-align:center;margin:clamp(16px,3.5vh,36px) 0 0;font-weight:700}
+h1 em{font-style:normal;background:linear-gradient(90deg,#ff6b63,var(--deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:10px 0 0;text-align:center;color:var(--mut);max-width:34em}
+.stage{position:relative;margin:clamp(16px,3vh,28px) 0 0;height:calc(var(--orb)*1.2)}
+#orb{--v:0;all:unset;display:block;position:relative;width:var(--orb);height:var(--orb);border-radius:50%;cursor:pointer;overflow:hidden;transform:scale(calc(1 + var(--v)*.06));transition:transform .15s;background:radial-gradient(circle at 50% 42%,#ff8f8a 0,#ff3b37 38%,#e40000 62%,#8d000c 100%);
+ box-shadow:inset 0 0 calc(var(--orb)*.1) #fff9,inset calc(var(--orb)*-.05) calc(var(--orb)*-.06) calc(var(--orb)*.16) #5c0010b0,0 0 calc(20px + var(--v)*70px) #ff2a2a55,0 22px 50px -14px #a8001066}
+#orb::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 12%,#ffd3c9cc 22%,transparent 36% 52%,#ff9db0b0 64%,#7a0014a0 78%,transparent 90%);filter:blur(calc(var(--orb)*.07));animation:turn 14s linear infinite}
+#orb::after{content:"";position:absolute;left:17%;top:9%;width:34%;height:20%;border-radius:50%;background:linear-gradient(#fffffff0,#ffffff20);transform:rotate(-28deg);filter:blur(2px)}
+#orb i{position:absolute;right:15%;bottom:13%;width:24%;height:13%;border-radius:50%;background:#ffffff8c;transform:rotate(-34deg);filter:blur(5px)}
+#orb svg{position:absolute;inset:0;margin:auto;width:22%;height:22%;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;z-index:1;filter:drop-shadow(0 1px 5px #7a0014)}
+.talking #orb::before{animation-duration:4s}
+.refl{position:absolute;top:calc(var(--orb)*1.03);left:0;width:var(--orb);height:calc(var(--orb)*.17);border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#ff5a5470,transparent);filter:blur(3px)}
+#orb:focus-visible,#call:focus-visible{outline:3px solid var(--ink);outline-offset:4px}.seg input:focus-visible+span,.chips input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+@keyframes turn{to{transform:rotate(1turn)}}
+#log{display:none;list-style:none;width:100%;max-width:640px;margin:0;padding:4px 4px 12px;flex:1 1 200px;min-height:200px;max-height:42vh;overflow:auto}
+#log li{width:fit-content;max-width:86%;margin:0 0 8px;padding:9px 14px;border-radius:16px;background:#fff;box-shadow:0 1px 8px #a800100f}
+#log .you{margin-left:auto;background:#ffe3e2}#log b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.live,.has-log{--orb:min(150px,18vh)}.has-log #log{display:block}.live .sub,.has-log .sub{display:none}.live h1,.has-log h1{font-size:28px}.live .chips{display:none}
+.chips{border:0;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-width:0}.chips legend{width:100%;text-align:center;color:var(--mut);font-size:15px;padding:0 0 8px}
+.chips label{position:relative;cursor:pointer}.chips span{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:#ffffffb8;border:1px solid var(--line)}
+.chips input:checked+span{border-color:var(--red);color:var(--deep);background:#fff;font-weight:600}
+.bar{width:100%;max-width:640px;padding:6px;border-radius:26px;background:linear-gradient(100deg,#ffd9c9,#ff9c9c 50%,#ffc9d6);box-shadow:0 14px 36px -14px #a8001050}
+.in{background:#fff;border-radius:20px;padding:14px 14px 14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+#status{margin:0 0 4px;font-weight:600}.read{margin:0;color:var(--mut)}.read b{color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+#call{flex:none;font:600 17px "Bricolage Grotesque",system-ui,sans-serif;border:0;border-radius:99px;min-height:52px;padding:0 26px;background:var(--red);color:#fff;cursor:pointer}#call:hover{background:var(--deep)}.live #call{background:var(--ink)}
+footer{margin-top:14px;text-align:center;color:var(--mut);font-size:13px;max-width:62em}
+@media(max-width:560px){:root{--orb:min(230px,28vh)}.brand span{display:none}.in{flex-direction:column;align-items:stretch;padding:16px}#call{width:100%}.chips span{padding:0 13px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<h1>My internet is not working</h1>
-<p>Call Asha, an AI voice agent. She checks your account, finds the cause and gives you one clear next step, in English or Hindi.</p>
-<div class="panel">
-<select id="lang" aria-label="Starting language"><option value="en">English</option><option value="hi">हिंदी</option></select>
-<button id="call">Start call</button>
-<p id="status" role="status">Ready. Your browser will ask for the microphone.</p><ul id="log"></ul></div>
-<h2>Test callers</h2><p class="mut">Mock accounts from the class sandbox. No real customer data.</p>
-<table><tr><th>Say this mobile number</th><th>Last 4</th><th>Situation</th></tr>
-<tr><td>91000 00204</td><td>3388</td><td>Home internet down since morning</td></tr>
-<tr><td>91000 00201</td><td>4821</td><td>Home internet down</td></tr>
-<tr><td>91000 00202</td><td>1137</td><td>Mobile data stopped</td></tr></table>
-<p class="mut" style="margin-top:24px">Student project for Mesa School of Business. Not affiliated with or endorsed by Airtel. Calls are recorded for grading. Transfers are simulated: Asha announces the transfer, gives a summary and the call ends. Use headphones for best results.</p>
+<header><div class="brand">Asha <span>· internet support</span></div>
+<div class="seg" role="radiogroup" aria-label="Starting language"><label><input type="radio" name="lang" value="en" checked><span>English</span></label><label><input type="radio" name="lang" value="hi"><span lang="hi">हिंदी</span></label></div></header>
+<h1>Internet not working?<br><em>Talk to Asha</em></h1>
+<p class="sub">An AI voice agent who checks your account, finds the cause and gives you one clear next step, in English or Hindi.</p>
+<div class="stage"><button id="orb" type="button" aria-label="Start call"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><div class="refl"></div></div>
+<ul id="log" aria-label="Call transcript"></ul>
+<fieldset class="chips"><legend>Choose a test caller to play</legend>
+<label><input type="radio" name="who" data-num="91000 00204" data-last="3388" checked><span>Down since morning</span></label>
+<label><input type="radio" name="who" data-num="91000 00201" data-last="4821"><span>Home internet down</span></label>
+<label><input type="radio" name="who" data-num="91000 00202" data-last="1137"><span>Mobile data stopped</span></label></fieldset>
+<div class="bar"><div class="in"><div><p id="status" role="status">Ready. Your browser will ask for the microphone.</p>
+<p class="read">When asked, say mobile <b id="num">91000 00204</b> and last 4 digits <b id="last">3388</b></p></div>
+<button id="call" type="button"><span id="callText">Start call</span></button></div></div>
+<footer>Student project for Mesa School of Business. Not affiliated with or endorsed by Airtel. Mock accounts, no real customer data. Calls are recorded for grading. Transfers are simulated: Asha announces the transfer, gives a summary and the call ends. Use headphones for best results.</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-web-call.min.js"></script>
 <script>
 const AGENT="e667ffb7-8e02-4549-b3d9-740ee9a214b2",KEY="pk_47736e9459b7f92b74785245edc28c69",$=i=>document.getElementById(i);let call=null;
 const say=t=>$("status").textContent=t;
-const idle=()=>{$("call").textContent="Start call";$("call").className="";$("call").disabled=false;$("lang").disabled=false;call=null};
+const lang=()=>document.querySelector("[name=lang]:checked").value,reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const show=live=>{document.body.classList.toggle("live",live);$("callText").textContent=live?"End call":"Start call";$("orb").setAttribute("aria-label",live?"End call":"Start call");document.querySelectorAll("[name=lang]").forEach(i=>i.disabled=live)};
+const idle=()=>{show(false);document.body.classList.remove("talking");$("orb").style.setProperty("--v",0);call=null};
+document.querySelectorAll("[name=who]").forEach(i=>i.onchange=()=>{$("num").textContent=i.dataset.num;$("last").textContent=i.dataset.last});
+$("orb").onclick=()=>$("call").click();
 // Simulated transfer: once Asha has announced it and finished speaking, end the call.
 const TRANSFER=/transferring your call|ट्रांसफ\u093c?र कर रही/i;
 function endAfterTransfer(c){
@@ -54,13 +89,14 @@ function endAfterTransfer(c){
 $("call").onclick=async()=>{
   if(call){call.stop();return}
   if(!window.BolnaWebCall){say("The call library did not load. Check your connection and refresh.");return}
-  $("log").replaceChildren();$("lang").disabled=true;say("Connecting…");
-  const c=call=new BolnaWebCall({publicKey:KEY,agentId:AGENT,language:$("lang").value,transcript:"final"});
-  $("call").textContent="End call";$("call").className="live";
-  c.on("call-start",()=>say("Connected. Say hello."));
+  $("log").replaceChildren();document.body.classList.remove("has-log");say("Connecting…");
+  const c=call=new BolnaWebCall({publicKey:KEY,agentId:AGENT,language:lang(),transcript:"final"});
+  show(true);
+  c.on("call-start",()=>say("Connected. Let Asha finish her greeting, then speak."));
   c.on("call-end",()=>{if(!$("status").textContent.startsWith("Asha has finished"))say("Call ended. You can call again.");idle()});
   c.on("error",e=>{say({at_capacity:"All lines are busy. Try again in a minute.",microphone_denied:"Allow the microphone in your browser, then try again."}[e.code]||"The call could not connect. Please try again.");idle()});
-  c.on("transcript",()=>{$("log").replaceChildren(...c.getTranscript().map(l=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=l.role==="user"?"You":"Asha";li.append(b,l.text);return li}));$("log").scrollTop=1e6});
+  c.on("transcript",()=>{$("log").replaceChildren(...c.getTranscript().map(l=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=l.role==="user"?"You":"Asha";li.className=l.role==="user"?"you":"asha";li.append(b,l.text);return li}));document.body.classList.add("has-log");$("log").scrollTop=1e6});
+  c.on("volume-level",v=>{if(call!==c)return;document.body.classList.toggle("talking",v>0.01);if(!reduce)$("orb").style.setProperty("--v",Math.min(1,v*2).toFixed(2))});
   endAfterTransfer(c);
   try{await c.start()}catch(e){if(call)idle()}
 };
