@@ -1,6 +1,6 @@
 {
   "agent_name": "Airtel Internet Support (Asha)",
-  "agent_welcome_message": "Hello, this is Airtel internet support. I am Asha, an AI assistant. Is your internet not working?",
+  "agent_welcome_message": "Hello, this is Airtel internet support. I am Asha, an AI assistant. What is wrong with your internet today?",
   "agent_type": "other",
   "tasks": [
     {
@@ -95,7 +95,7 @@
               },
               "agent_name": "आशा",
               "handoff_message": "जी, मैं हिंदी में बात करती हूँ।",
-              "welcome_message": "नमस्ते, एयरटेल इंटरनेट सपोर्ट में आपका स्वागत है। मैं आशा हूँ, एक एआई असिस्टेंट। क्या आपका इंटरनेट नहीं चल रहा है?"
+              "welcome_message": "नमस्ते, एयरटेल इंटरनेट सपोर्ट में आपका स्वागत है। मैं आशा हूँ, एक एआई असिस्टेंट। आज आपके इंटरनेट में क्या दिक्कत आ रही है?"
             }
           }
         },
