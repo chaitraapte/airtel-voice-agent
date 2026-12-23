@@ -14,11 +14,13 @@ flowchart TD
   B --> V{verify_account}
   V -- fails twice --> H
   V -- verified --> D{Data left?}
-  D -- 0 GB --> D1[Say data is used up and plan date] --> H
+  D -- 0 GB --> D1[Say data is used up and plan date, offer a human]
+  D1 -- accepts --> H
+  D1 -- declines --> G
   D -- yes --> O{check_outage}
   O -- outage --> O1[Say cause and fix time]
   O -- none --> L{run_line_test}
-  A -. asks for a human at any point .-> H
+  A -. asks for a human, or a tool fails twice .-> H
   L -- fault --> S[Read one self-fix, ask if it worked]
   L -- line ok --> Q{Still down?}
   S --> Q
@@ -26,7 +28,7 @@ flowchart TD
   Q -- still down --> C{Summary read back. Clear yes?}
   C -- yes --> T[raise_ticket, read ID slowly]
   C -- no --> G
-  H[2-line summary. A support agent will need to take it from here]
+  H[Simulated transfer: I am transferring your call because...] --> H2[2-line summary] --> X[Call ends]
 ```
 
 ## Components
@@ -61,12 +63,14 @@ In the tool JSON, `${MESA_API_KEY}` is a placeholder. The deploy script fills it
 
 ## Choices worth knowing
 
-- **`raise_ticket` was changed from the case text.** The original description also fired when a caller asked for a human. Now a request for a human gets the summary ending instead, never a ticket.
-- **No live call transfer.** It was dropped from scope. When a person is needed, Asha gives a 2-line summary (who, issue, what was tried) and says a support agent will need to take it from here. She never claims to transfer the call or promises a callback.
+- **`raise_ticket` was changed from the case text.** The original description also fired when a caller asked for a human. Now a request for a human goes to the transfer steps instead, never a ticket.
+- **Transfer is simulated: announcement, then call end.** Asha says "I am transferring your call because <reason>", gives a 2-line summary (who, issue, what was tried) and the call ends after she finishes speaking. No phone is dialled and no person joins. The ending uses Bolna's [prompt-based hangup](https://www.bolna.ai/docs/outbound/hangup-calls.md) (`hangup_after_LLMCall`, `call_cancellation_prompt`).
 - **Deepgram instead of Sarvam for speech recognition.** Sarvam ended the caller's turn during a 0.18 second pause inside a phone number, so half the number was lost.
 - **GPT-5.6 Luna instead of GPT-5.4 mini.** GPT-5.4 mini called `verify_account` with made-up last 4 digits before asking for them. We did not use GPT-4.1 mini because it shuts down on 31 December 2026.
 
 ## Known limits
 
-- Asha cannot hand a live call to a person. The 2-line summary is spoken and stays in the call record.
+- **Not ready for customers.** 5 of 17 scenarios have a passing call, and the final prompt has not been tested in a call. See the [test log](tests/TEST_LOG.md).
+- Hindi calls have not passed yet: the phone number gains or loses a digit.
+- Transfer is simulated. A live version needs a phone line and Bolna's Transfer Call tool.
 - The automated tests use clear synthetic voices, not noisy homes.

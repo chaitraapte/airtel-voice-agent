@@ -28,6 +28,7 @@ setInterval(()=>{ if(talking||done||!fresh.length)return;
  fresh=[];
  if(!r){log("no-rule",said);over=over||setTimeout(()=>finish("script complete"),9000);return}
  clearTimeout(over);over=null;r.n++;
+ if(r.hold){talking=true;log("hold","waiting for the agent to end the call");setTimeout(()=>finish("agent did not end the call after the transfer line"),40000);return}
  if(r.end&&!r.say)return finish("script complete");
  const s=ac.createBufferSource();s.buffer=clips[r.say];s.connect(out);talking=true;log("caller",r.say);
  s.onended=()=>{talking=false;vol=performance.now();if(r.end)setTimeout(()=>finish("script complete"),r.wait||7000)};s.start();
